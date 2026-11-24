@@ -54,34 +54,9 @@ $$('.filter-tab').forEach(tab => tab.addEventListener('click', () => {
     const visible = filter === 'all' || card.dataset.room === filter;
     card.classList.toggle('is-hidden', !visible);
     if (visible && window.gsap && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      gsap.fromTo(card, { y: 9, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: .34, ease: 'power2.out', clearProps: 'all' });
+      gsap.fromTo(card, { y: 9 }, { y: 0, duration: .34, ease: 'power2.out', clearProps: 'transform' });
     }
   });
-}));
-
-let bagItems = [];
-try { bagItems = JSON.parse(sessionStorage.getItem('primendowned-bag-v2') || '[]'); } catch { bagItems = []; }
-const updateBag = () => {
-  const count = bagItems.length;
-  const bagCount = $('.bag-count');
-  const bagButton = $('.bag-button');
-  if (bagCount) bagCount.textContent = count;
-  bagButton?.setAttribute('aria-label', `Shopping bag, ${count} ${count === 1 ? 'item' : 'items'}`);
-};
-updateBag();
-$('.bag-button')?.addEventListener('click', () => {
-  const summary = bagItems.length
-    ? `Your bag has ${bagItems.length} ${bagItems.length === 1 ? 'item' : 'items'}: ${bagItems.join(', ')}. Contact us to confirm pricing and availability.`
-    : 'Your bag is empty. Explore the shop to find a solution.';
-  showToast(summary);
-});
-$$('.quick-add').forEach(button => button.addEventListener('click', event => {
-  event.preventDefault();
-  event.stopPropagation();
-  bagItems.push(button.dataset.product);
-  try { sessionStorage.setItem('primendowned-bag-v2', JSON.stringify(bagItems)); } catch { /* Keep the bag available for this page session. */ }
-  updateBag();
-  showToast(`${button.dataset.product} added to your bag`);
 }));
 
 $('.search-panel').addEventListener('submit', event => {
@@ -203,14 +178,14 @@ if (window.gsap && window.ScrollTrigger) {
     const categoryCards = $$('.category-grid .category-card');
     if (categoryCards.length) {
       gsap.from(categoryCards, {
-        y: 14, autoAlpha: 0, duration: .42, stagger: { each: .07, from: 'start', grid: 'auto' }, ease: 'power2.out',
+        y: 14, duration: .42, stagger: { each: .07, from: 'start', grid: 'auto' }, ease: 'power2.out',
         scrollTrigger: { trigger: '.category-grid', start: 'top 88%', once: true }
       });
     }
     const productCards = $$('.product-grid .product-card');
     if (productCards.length) {
       gsap.from(productCards, {
-        y: 14, autoAlpha: 0, duration: .42, stagger: { each: .08, from: 'start', grid: 'auto' }, ease: 'power2.out',
+        y: 14, duration: .42, stagger: { each: .08, from: 'start', grid: 'auto' }, ease: 'power2.out',
         scrollTrigger: { trigger: '.product-grid', start: 'top 88%', once: true }
       });
     }

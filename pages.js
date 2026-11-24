@@ -1,8 +1,6 @@
 const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 
-let bagItems = [];
-try { bagItems = JSON.parse(sessionStorage.getItem('primendowned-bag-v2') || '[]'); } catch { bagItems = []; }
 let toastTimer;
 function showToast(message) {
   const toast = $('.toast');
@@ -79,24 +77,78 @@ async function loadProductCatalog() {
     const products = window.PRODUCT_CATALOG;
     if (!Array.isArray(products) || !products.length) throw new Error('Product collection could not be loaded.');
     const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char]);
-    catalogGrid.innerHTML = products.map(product => {
-      const detailLines = String(product.details || '').split('\n').map(line => line.trim()).filter(line => line && !['Full details', 'Download item', 'Copy details', 'Show details', 'Hide details'].includes(line));
-      const detailText = detailLines.join('\n');
+    const renderProductDetails = (value, product) => {
+      const lines = String(value || '').split('\n').map(line => line.trim()).filter(line => line && !['Full details', 'Download item', 'Copy details', 'Show details', 'Hide details'].includes(line));
+      const sectionNames = new Set(['Options and prices', 'Status', 'Specifications', 'Best for', 'Why buy', 'Included', 'Features', 'Ordering', 'Colour', 'Color', 'Code']);
+      const sections = [];
+      let current = null;
+      const intro = [];
+      lines.forEach(line => {
+        if (sectionNames.has(line)) {
+          current = { title: line, items: [] };
+          sections.push(current);
+        } else if (current) current.items.push(line);
+        else if (!sections.length && line !== product.title && line !== product.description && line !== product.condition && line !== product.price && line !== product.priceLabel) intro.push(line);
+      });
+      const listSections = new Set(['Best for', 'Why buy', 'Included', 'Features']);
+      const renderRows = items => Array.from({ length: Math.ceil(items.length / 2) }, (_, i) => `<div class="spec-row"><span>${escapeHTML(items[i * 2])}</span><strong>${escapeHTML(items[i * 2 + 1] || '—')}</strong></div>`).join('');
+      const renderOptions = items => {
+        const options = [];
+        let option = [];
+        items.forEach(item => {
+          option.push(item);
+          if (/^₦/.test(item)) { options.push(option); option = []; }
+        });
+        if (option.length) options.push(option);
+        return `<div class="spec-options">${options.map(option => {
+          const priceIndex = option.findIndex(item => /^₦/.test(item));
+          const price = priceIndex >= 0 ? option[priceIndex] : '';
+          const lines = option.slice(1, priceIndex >= 0 ? priceIndex : undefined);
+          return `<article class="spec-option"><div class="spec-option-heading"><strong>${escapeHTML(option[0])}</strong>${price ? `<b>${escapeHTML(price)}</b>` : ''}</div>${lines.length ? renderRows(lines) : ''}</article>`;
+        }).join('')}</div>`;
+      };
+      const renderSection = section => {
+        const items = section.items;
+        const rows = section.title === 'Options and prices'
+          ? renderOptions(items)
+          : ['Specifications', 'Ordering', 'Status', 'Colour', 'Color', 'Code'].includes(section.title)
+            ? renderRows(items)
+          : listSections.has(section.title)
+            ? `<ul class="spec-list">${items.map(item => `<li>${escapeHTML(item)}</li>`).join('')}</ul>`
+            : items.map(item => `<p class="spec-line">${escapeHTML(item)}</p>`).join('');
+        return items.length ? `<section class="spec-section"><h4>${escapeHTML(section.title)}</h4>${rows}</section>` : '';
+      };
+      return `${intro.length ? `<p class="spec-intro">${intro.map(escapeHTML).join(' ')}</p>` : ''}${sections.map(renderSection).join('')}`;
+    };
+    catalogGrid.innerHTML = products.map((product, index) => {
+      const detailText = String(product.details || '').split('\n').map(line => line.trim()).filter(line => line && !['Full details', 'Download item', 'Copy details', 'Show details', 'Hide details'].includes(line)).join(' ');
       const categoryLabel = product.category === 'gaming' ? 'GAMING LAPTOP' : product.category === 'workstations' ? 'MOBILE WORKSTATION' : 'LAPTOP';
+      const orderPrice = product.priceLabel || product.price || 'price to confirm';
+      const orderMessage = encodeURIComponent(`Hi Primendowned, I’d like to buy the ${product.title} listed at ${orderPrice}. Please confirm availability, condition, and how I can complete the order.`);
+      const orderUrl = `https://wa.me/2347017203243?text=${orderMessage}`;
       const condition = product.condition ? `<span>${escapeHTML(product.condition)}</span>` : '';
       return `<article class="product-card" data-category="${escapeHTML(product.category)}" data-brand="${escapeHTML(product.brand)}" data-search="${escapeHTML(detailText)}">
         <div class="product-visual"><span class="product-tag">${escapeHTML(product.brand)} · ${categoryLabel}</span><img src="${escapeHTML(product.image)}" alt="${escapeHTML(product.alt || product.title)}" loading="lazy" width="220" height="220" /><button class="quick-add" data-product="${escapeHTML(product.title)}" aria-label="Add ${escapeHTML(product.title)} to bag">+</button></div>
         <div class="product-info"><div><p class="product-type">${escapeHTML(product.description || product.brand)}</p><h3>${escapeHTML(product.title)}</h3></div><span class="product-price">${escapeHTML(product.priceLabel || product.price)}</span></div>
         <div class="product-rating">${condition}<small>${condition ? 'Product condition' : 'Ask us to confirm condition'}</small></div>
-        <details class="product-specs"><summary>Full specifications & ordering</summary><pre>${escapeHTML(detailText)}</pre></details>
+        <button class="product-specs-trigger" type="button" aria-haspopup="dialog" aria-label="View product details for ${escapeHTML(product.title)}"><span>Product details</span><span class="specs-toggle-label">Specs, condition & ordering</span><span class="specs-chevron" aria-hidden="true">+</span></button>
+        <dialog class="product-specs-dialog" aria-labelledby="product-dialog-title-${index}"><div class="product-specs-dialog-head"><div><span class="product-dialog-eyebrow">${escapeHTML(product.brand)} · ${categoryLabel}</span><h2 id="product-dialog-title-${index}">${escapeHTML(product.title)}</h2></div><button class="product-specs-close" type="button" aria-label="Close product details">×</button></div><div class="product-specs-content">${renderProductDetails(product.details, product)}</div><div class="product-specs-dialog-footer"><p>We’ll confirm stock and condition with you before payment.</p><a class="product-buy-now" href="${escapeHTML(orderUrl)}" target="_blank" rel="noopener noreferrer">Buy now <span aria-hidden="true">↗</span></a></div></dialog>
       </article>`;
     }).join('');
     catalogGrid.setAttribute('aria-busy', 'false');
+    catalogGrid.addEventListener('click', event => {
+      const trigger = event.target.closest('.product-specs-trigger');
+      const close = event.target.closest('.product-specs-close');
+      const dialog = close ? close.closest('.product-specs-dialog') : null;
+      if (trigger) trigger.nextElementSibling?.showModal();
+      if (dialog) dialog.close();
+      if (event.target.matches('.product-specs-dialog')) event.target.close();
+    });
     applyCatalogFilters();
     if (window.gsap && window.ScrollTrigger && products.length) {
       gsap.registerPlugin(ScrollTrigger);
       gsap.matchMedia().add('(prefers-reduced-motion: no-preference)', () => {
-        gsap.from($$('.product-card', catalogGrid), { y: 14, autoAlpha: 0, duration: .42, stagger: .045, ease: 'power2.out', scrollTrigger: { trigger: catalogGrid, start: 'top 88%', once: true } });
+        gsap.from($$('.product-card', catalogGrid), { y: 14, duration: .42, stagger: .045, ease: 'power2.out', scrollTrigger: { trigger: catalogGrid, start: 'top 88%', once: true } });
       });
     }
   } catch (error) {
@@ -106,31 +158,6 @@ async function loadProductCatalog() {
   }
 }
 loadProductCatalog();
-
-const updateBag = () => {
-  const count = bagItems.length;
-  const bagCount = $('.bag-count');
-  const bagButton = $('.bag-button');
-  if (bagCount) bagCount.textContent = count;
-  bagButton?.setAttribute('aria-label', `Shopping bag, ${count} ${count === 1 ? 'item' : 'items'}`);
-};
-updateBag();
-$('.bag-button')?.addEventListener('click', () => {
-  const summary = bagItems.length
-    ? `Your bag has ${bagItems.length} ${bagItems.length === 1 ? 'item' : 'items'}: ${bagItems.join(', ')}. Contact us to confirm pricing and availability.`
-    : 'Your bag is empty. Explore the shop to find a solution.';
-  showToast(summary);
-});
-document.addEventListener('click', event => {
-  const button = event.target.closest('.quick-add');
-  if (!button) return;
-  event.preventDefault();
-  event.stopPropagation();
-  bagItems.push(button.dataset.product);
-  try { sessionStorage.setItem('primendowned-bag-v2', JSON.stringify(bagItems)); } catch { /* Keep the bag available for this page session. */ }
-  updateBag();
-  showToast(`${button.dataset.product} added to your bag`);
-});
 
 $$('.social-links a').forEach(link => link.addEventListener('click', event => {
   event.preventDefault();
@@ -169,7 +196,7 @@ if (window.gsap && window.ScrollTrigger) {
     const products = $$('.product-card', productGrid || document);
     if (productGrid && products.length) {
       gsap.from(products, {
-        y: 14, autoAlpha: 0, duration: .42, stagger: { each: .08, from: 'start', grid: 'auto' }, ease: 'power2.out',
+        y: 14, duration: .42, stagger: { each: .08, from: 'start', grid: 'auto' }, ease: 'power2.out',
         scrollTrigger: { trigger: productGrid, start: 'top 88%', once: true }
       });
     }
