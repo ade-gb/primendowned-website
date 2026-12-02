@@ -10,7 +10,7 @@
 
   document.body.insertAdjacentHTML('beforeend', `
     <dialog class="bag-dialog" aria-labelledby="bag-dialog-title">
-      <div class="bag-dialog-head"><div><span class="bag-dialog-eyebrow">YOUR SELECTION</span><h2 id="bag-dialog-title">Shopping bag <span class="bag-dialog-count"></span></h2></div><button class="bag-dialog-close" type="button" aria-label="Close shopping bag">×</button></div>
+      <div class="bag-dialog-head"><div><span class="bag-dialog-eyebrow">YOUR SELECTION</span><h2 id="bag-dialog-title">Shopping bag <span class="bag-dialog-count"></span></h2></div><button class="bag-dialog-close" type="button" aria-label="Close shopping bag"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button></div>
       <div class="bag-dialog-content" aria-live="polite"></div>
       <div class="bag-dialog-footer"></div>
     </dialog>`);
@@ -51,7 +51,7 @@
       ...bagItems.map(item => `• ${item.name} — ${item.price || 'price to confirm'}`),
       'Please confirm availability, condition, delivery, and how I can complete payment.'
     ].join('\n');
-    footer.innerHTML = `<p>We’ll confirm stock, condition, and final pricing before payment.</p><a class="bag-order" href="https://wa.me/2347017203243?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Order on WhatsApp <span aria-hidden="true">↗</span></a>`;
+    footer.innerHTML = `<p>We’ll confirm stock, condition, and final pricing before payment.</p><a class="bag-order" href="https://wa.me/2347017203243?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Order on WhatsApp <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span></a>`;
   };
 
   updateBadge();

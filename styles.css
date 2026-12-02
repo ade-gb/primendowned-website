@@ -86,3 +86,11 @@
 .bag-dialog-footer{flex:none;padding:14px 24px 20px;border-top:1px solid #e9e4ef;background:#fbfaff;display:grid;gap:11px}.bag-dialog-footer p{margin:0;color:#77718a;font-size:10px;line-height:1.5}.bag-order,.bag-continue{min-height:48px;border:0;border-radius:999px;background:#111827;color:white;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;cursor:pointer;transition:background .2s,transform .2s}.bag-order:hover,.bag-continue:hover{background:#7B2FF7;transform:translateY(-1px)}.bag-order span{font-size:17px}.bag-continue{width:100%}
 @media(prefers-reduced-motion:reduce){.bag-dialog[open]{animation:none}.bag-order,.bag-continue{transition:none}}
 @media(max-width:680px){.bag-dialog{width:calc(100vw - 24px);max-height:84dvh;border-radius:17px}.bag-dialog-head{padding:19px 18px 15px}.bag-dialog-content{padding:6px 18px}.bag-dialog-footer{padding:12px 18px 16px}}
+
+/* Font Awesome Free icons: preserve the existing control geometry and use solid, bold marks. */
+.icon-button .fa-solid{font-size:19px;line-height:1}
+.gallery-scroll-icon .fa-solid{font-size:14px;line-height:1}
+.quick-add .fa-solid{font-size:15px;line-height:1}
+.specs-chevron .fa-solid{font-size:10px;line-height:1}
+.product-specs-close .fa-solid,.bag-dialog-close .fa-solid{font-size:19px;line-height:1}
+:is(.circle-link,.arrow-circle,.gallery-card-arrow,.service-icon,.button,.text-link,.underlined-link,.announcement a,.email-form button,.product-buy-now,.bag-order) .fa-solid{display:inline-block;line-height:1;font-weight:900;-webkit-text-stroke:0}
