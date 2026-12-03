@@ -94,3 +94,6 @@
 .specs-chevron .fa-solid{font-size:10px;line-height:1}
 .product-specs-close .fa-solid,.bag-dialog-close .fa-solid{font-size:19px;line-height:1}
 :is(.circle-link,.arrow-circle,.gallery-card-arrow,.service-icon,.button,.text-link,.underlined-link,.announcement a,.email-form button,.product-buy-now,.bag-order) .fa-solid{display:inline-block;line-height:1;font-weight:900;-webkit-text-stroke:0}
+
+/* Keep the category filters close to the preceding hero after removing its intro block. */
+.categories-intro-removed{padding-top:34px}
