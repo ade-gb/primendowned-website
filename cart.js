@@ -51,7 +51,7 @@
       ...bagItems.map(item => `• ${item.name} — ${item.price || 'price to confirm'}`),
       'Please confirm availability, condition, delivery, and how I can complete payment.'
     ].join('\n');
-    footer.innerHTML = `<p>We’ll confirm stock, condition, and final pricing before payment.</p><a class="bag-order" href="https://wa.me/2347017203243?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Order on WhatsApp <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span></a>`;
+    footer.innerHTML = `<p>We’ll confirm stock, condition, and final pricing before payment.</p><a class="bag-order" href="https://wa.me/2347017203243?text=${encodeURIComponent(message)}" target="_blank" rel="noopener noreferrer">Order on WhatsApp <span aria-hidden="true"><i class="fa-solid fa-arrow-up-right" aria-hidden="true"></i></span></a>`;
   };
 
   updateBadge();
